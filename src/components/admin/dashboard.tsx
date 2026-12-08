@@ -326,6 +326,7 @@ function OrdersTab({ data, run }: { data: Data; run: Run }) {
             {["new", "contacted", "paid", "shipped", "cancelled"].map((s) => <option key={s}>{s}</option>)}
           </select>
           <div className="flex flex-wrap gap-2">
+            <button className={btn2} onClick={() => run(() => act({ type: "emailOrder", id: o.id }), `Sent to ${data.artist.email}`)}>Send to artist email</button>
             {o.status === "paid" && o.workIds.some((id) => byId.get(id)?.status === "available") && (
               <button className={btn2} onClick={() => run(async () => { for (const id of o.workIds) if (byId.has(id)) await act({ type: "updateWork", id, patch: { status: "sold" } }) }, "Works marked sold")}>Mark its works sold</button>
             )}

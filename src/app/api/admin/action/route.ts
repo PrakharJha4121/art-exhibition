@@ -3,6 +3,7 @@ import { getCatalogue } from "@/lib/catalogue"
 import { isAdmin } from "@/lib/admin-guard"
 import type { OrderStatus } from "@/lib/catalogue/types"
 import { applyPriceOp, type PriceOp } from "@/lib/bulk"
+import { notifyNewOrder } from "@/lib/notify"
 
 export const dynamic = "force-dynamic"
 
@@ -91,6 +92,16 @@ export async function POST(req: Request) {
       case "deleteOrder":
         await c.deleteOrder(String(a.id))
         return NextResponse.json({ ok: true })
+      case "emailOrder": {
+        const orders = await c.listOrders()
+        const order = orders.find((o) => o.id === String(a.id))
+        if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 })
+        const works = await Promise.all(order.workIds.map((id) => c.getWork(id)))
+        const artist = await c.getArtist()
+        const res = await notifyNewOrder(order, artist, works.map((w) => (w ? `${w.title} (${w.sku})` : "(deleted work)")))
+        if (!res.ok) return NextResponse.json({ error: res.error }, { status: 502 })
+        return NextResponse.json({ ok: true, to: artist.email })
+      }
       case "createCollection": {
         const name = String(a.name ?? "").trim()
         if (!name) return NextResponse.json({ error: "Enter a name" }, { status: 400 })
