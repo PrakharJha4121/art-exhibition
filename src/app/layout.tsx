@@ -9,8 +9,11 @@ const jetbrains = JetBrains_Mono({ variable: "--font-mono-blueprint", subsets: [
 const display = Cormorant_Garamond({ variable: "--font-display-serif", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: "Atelier Exhibition",
-  description: "An online exhibition of paintings, with works available to buy.",
+  title: {
+    default: "Jyoti's Exhibition",
+    template: "%s · Jyoti's Exhibition",
+  },
+  description: "An online exhibition of paintings by Jyoti, with works available to buy.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

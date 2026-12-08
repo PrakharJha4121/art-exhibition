@@ -9,7 +9,7 @@ export default function BuyLayout({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between border-x border-[#e5e5e5] px-6">
           <Link href="/" className="flex items-center gap-3">
             <span className="block h-8 w-8 bg-[#171717]" />
-            <span className="text-base font-semibold">Atelier Shop</span>
+            <span className="text-base font-semibold">Jyoti&apos;s Exhibition</span>
           </Link>
           <nav className="hidden gap-8 text-sm font-medium md:flex">
             <Link href="/">Exhibition</Link>
