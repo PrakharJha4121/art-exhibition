@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier Exhibition & Shop
 
-## Getting Started
+An online art exhibition, Tech-Blueprint shop, "Know Your Artist" profile, and mobile-first `/admin` dashboard built with Next.js (App Router), TypeScript, Tailwind CSS, and Supabase (with a built-in local JSON fallback).
 
-First, run the development server:
+---
 
-```bash
+## 1. Run Locally
+
+### Prerequisites
+- **Node.js 20+** (tested on Node 24)
+- **Python 3.10+ with Pillow** (only needed if you want to re-run the zip image importer)
+
+### Start the site
+```powershell
+cd exhibition-site
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open in your browser:
+- **Desktop:** http://localhost:3000
+- **Phone (same Wi-Fi):** use the `Network:` URL printed by `npm run dev` (e.g. `http://192.168.1.32:3000`).
+  - If your PC's local IP changes, add the new IP to `allowedDevOrigins` in `next.config.ts` and restart `npm run dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 2. Pages & Admin Access
 
-## Learn More
+| Route | Purpose |
+|---|---|
+| `/` | Exhibition Home — dark tilted 3D wall hero, 3D circular gallery, frosted folder collections, artist teaser (phones automatically get a dedicated touch-first mobile layout) |
+| `/buy` | Tech-Blueprint shop with collection filters, `ALL / AVAILABLE` toggle, search, and FAQ |
+| `/buy/[id]` | Artwork detail page with technical specs, Add to Cart, and pre-filled Email Inquiry |
+| `/buy/cart` | Cart & Order Request form (online payment stays off until enabled in `/admin`) |
+| `/artist` | "Know Your Artist" biography, statement, contact details, and exhibition moments |
+| `/admin` | Mobile-friendly dashboard to edit works, upload photos, rename/hide collections, manage orders, edit artist info, and toggle online payments |
 
-To learn more about Next.js, take a look at the following resources:
+- **Local dev admin password:** `admin123` (override anytime by setting `ADMIN_PASSWORD` in `.env.local`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 3. Data & Database Modes
 
-## Deploy on Vercel
+### Local Mode (Default — Zero Setup)
+When `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are not set, the app reads and writes directly to `data/catalogue.json` and serves images from `public/art/`. Changes made in `/admin` persist to `data/catalogue.json`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Supabase Mode (Access `/admin` From Your Phone Anywhere)
+1. Create a free project at https://supabase.com.
+2. Open the **SQL Editor** in Supabase and run the entire contents of `supabase/schema.sql`.
+3. Copy `.env.example` to `.env.local` and fill in your credentials:
+   ```env
+   ADMIN_PASSWORD=your-strong-password
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   # Optional: email alerts to the artist on new order requests
+   RESEND_API_KEY=
+   ORDER_FROM_EMAIL=
+   ```
+4. Upload all 370 images and seed the database from `data/catalogue.json`:
+   ```powershell
+   $env:SUPABASE_URL="https://your-project.supabase.co"
+   $env:SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+   node scripts/seed-supabase.mjs
+   ```
+5. Deploy `exhibition-site/` to **Vercel** (or any Node host) with the same environment variables set in your hosting dashboard.
+
+---
+
+## 4. Re-Importing Images From `clustered/*.zip` (Optional)
+
+All 370 artworks are already extracted and converted to WebP under `public/art/` and indexed in `data/catalogue.json`. If you ever re-cluster your zips and want to regenerate them:
+
+```powershell
+cd exhibition-site
+python scripts/import_clustered.py ../clustered
+```
+
+---
+
+## 5. Tests & Production Build
+
+```powershell
+cd exhibition-site
+
+# Run unit & contract tests (Vitest)
+npm test
+
+# Type-check
+npx tsc --noEmit
+
+# Production build & start
+npm run build
+npm start
+```

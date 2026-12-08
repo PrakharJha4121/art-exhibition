@@ -1,26 +1,81 @@
+@import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --card: #18181b;
+  --border: #27272a;
+  --muted-foreground: #a1a1aa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-mono: var(--font-mono-blueprint), var(--font-geist-mono);
+  --font-display: var(--font-display-serif);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* ---------- Tech-Blueprint shop theme (scoped) ---------- */
+.bp {
+  --background: #ffffff;
+  --foreground: #171717;
+  --border: #e5e5e5;
+  --muted-foreground: #737373;
+  background: #fff;
+  color: #171717;
+  font-family: "General Sans", var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100vh;
+}
+.bp *, .bp *::before, .bp *::after { border-radius: 0 !important; }
+.bp .mono { font-family: var(--font-mono-blueprint), ui-monospace, monospace; }
+.bp .hatch {
+  background-color: #f5f5f5;
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, #f5f5f5 10px, #f5f5f5 20px);
+  background-color: #fafafa;
+}
+.bp .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; font-size: 14px; font-weight: 500; border: 1px solid #e5e5e5;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+}
+.bp .btn:active { transform: scale(0.99); }
+.bp .btn-primary { background: #171717; color: #fff; border-color: #171717; }
+.bp .btn-primary:hover { background: #404040; }
+.bp .btn-secondary { background: #fff; color: #171717; }
+.bp .btn-secondary:hover { background: #fafafa; }
+.bp .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.bp .field { width: 100%; border: 1px solid #e5e5e5; padding: 12px; font-size: 14px; background: #fff; }
+.bp .field:focus { outline: 1px solid #171717; }
+.bp details > summary { list-style: none; cursor: pointer; }
+.bp details > summary::-webkit-details-marker { display: none; }
+.bp details[open] .plus { transform: rotate(45deg); }
+.bp .plus { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.bp .card { border: 1px solid #e5e5e5; transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.bp .card:hover { box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.12); }
+
+/* ---------- Home: tilted wall ---------- */
+.tilt-wall { transform: perspective(1400px) rotateX(38deg) rotateZ(-18deg) scale(1.35); transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .tilt-anim { animation: none !important; } }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.tilt-anim { animation: drift 90s linear infinite; }
+
+/* ---------- Desktop vs Mobile site switch ---------- */
+/* Keep desktop intact even in split-screen windows; only switch to the mobile site on phones. */
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+@media (max-width: 767px) and (pointer: coarse), (max-width: 480px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
+}
+
