@@ -32,6 +32,7 @@ export interface ArtistProfile {
   email: string
   phone?: string
   portrait?: string
+  logo?: string
 }
 
 export interface Customer {

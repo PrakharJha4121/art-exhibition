@@ -55,7 +55,7 @@ export default async function Home() {
 
   return (
     <main className="bg-black text-white">
-      <HomeHeader artistName={artist.name} />
+      <HomeHeader artistName={artist.name} logo={artist.logo} />
       <TiltedWall works={wall} artistName={artist.name} tagline={artist.tagline} />
       {circle.length > 0 && <ExhibitionGallery items={circle} />}
       <FolderShelf shelves={shelves} />

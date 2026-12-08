@@ -342,11 +342,12 @@ function OrdersTab({ data, run }: { data: Data; run: Run }) {
 
 function ArtistTab({ data, run, onPreview }: { data: Data; run: Run; onPreview: (img: LightboxImage) => void }) {
   const [a, setA] = React.useState(data.artist)
-  const uploadPortrait = (file: File) => {
+  React.useEffect(() => { setA(data.artist) }, [data.artist])
+  const uploadAsset = (file: File, target: "portrait" | "logo", ok: string) => {
     const fd = new FormData()
     fd.append("file", file)
-    fd.append("target", "portrait")
-    run(() => upload(fd), "Portrait updated")
+    fd.append("target", target)
+    run(() => upload(fd), ok)
   }
   const field = (k: keyof ArtistProfile, label: string, area = false) => (
     <label className="block text-xs text-zinc-400">{label}
@@ -363,18 +364,36 @@ function ArtistTab({ data, run, onPreview }: { data: Data; run: Run; onPreview: 
       {field("statement", "Artist statement", true)}
       {field("email", "Email (receives inquiries)")}
       {field("phone", "Phone")}
-      {a.portrait && (
-        <button
-          type="button"
-          onClick={() => onPreview({ src: a.portrait!, title: a.name, subtitle: "Artist portrait" })}
-          className="flex items-center gap-3 border border-zinc-800 bg-zinc-900 p-2 text-left hover:border-zinc-500"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.portrait} alt={a.name} className="h-16 w-16 object-cover" />
-          <span className="text-xs text-zinc-300">Tap portrait to view full size</span>
-        </button>
-      )}
-      <label className="block text-xs text-zinc-400">Portrait<input type="file" accept="image/*" className="w-full text-sm" onChange={(e) => e.target.files?.[0] && uploadPortrait(e.target.files[0])} /></label>
+      <div className="space-y-2 border border-zinc-800 bg-zinc-900 p-3">
+        <p className="text-xs font-medium text-zinc-300">Site Logo (shown in header)</p>
+        {a.logo && (
+          <button
+            type="button"
+            onClick={() => onPreview({ src: a.logo!, title: a.name, subtitle: "Site logo" })}
+            className="flex items-center gap-3 border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-zinc-500"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={a.logo} alt="Site logo" className="h-14 w-14 rounded-full object-cover" />
+            <span className="text-xs text-zinc-300">Tap logo to view full size</span>
+          </button>
+        )}
+        <label className="block text-xs text-zinc-400">Upload new logo<input type="file" accept="image/*" className="mt-1 w-full text-sm" onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "logo", "Logo updated")} /></label>
+      </div>
+      <div className="space-y-2 border border-zinc-800 bg-zinc-900 p-3">
+        <p className="text-xs font-medium text-zinc-300">Artist Portrait</p>
+        {a.portrait && (
+          <button
+            type="button"
+            onClick={() => onPreview({ src: a.portrait!, title: a.name, subtitle: "Artist portrait" })}
+            className="flex items-center gap-3 border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-zinc-500"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={a.portrait} alt={a.name} className="h-16 w-16 object-cover" />
+            <span className="text-xs text-zinc-300">Tap portrait to view full size</span>
+          </button>
+        )}
+        <label className="block text-xs text-zinc-400">Upload new portrait<input type="file" accept="image/*" className="mt-1 w-full text-sm" onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "portrait", "Portrait updated")} /></label>
+      </div>
       <button className={btn} onClick={() => run(() => act({ type: "updateArtist", patch: a }))}>Save artist</button>
     </div>
   )

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       case "updateArtist": {
         const p = a.patch ?? {}
         const patch: Record<string, string> = {}
-        for (const k of ["name", "tagline", "bio", "statement", "email", "phone", "portrait"])
+        for (const k of ["name", "tagline", "bio", "statement", "email", "phone", "portrait", "logo"])
           if (typeof p[k] === "string") patch[k] = p[k]
         return NextResponse.json(await c.updateArtist(patch))
       }

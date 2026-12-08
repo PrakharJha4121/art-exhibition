@@ -9,11 +9,17 @@ const links = [
   { href: "/buy", label: "Shop" },
 ]
 
-export function HomeHeader({ artistName }: { artistName: string }) {
+export function HomeHeader({ artistName, logo }: { artistName: string; logo?: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/40 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
-        <Link href="/" className="font-display text-xl tracking-wide text-white">{artistName}</Link>
+        <Link href="/" className="flex items-center gap-2.5 font-display text-xl tracking-wide text-white">
+          {logo && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={logo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          )}
+          <span>{artistName}</span>
+        </Link>
         <nav className="hidden items-center gap-8 text-sm text-zinc-300 md:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="transition hover:text-white">{l.label}</Link>

@@ -24,7 +24,7 @@ export default async function ArtistPage() {
 
   return (
     <main className="min-h-screen bg-black text-white">
-      <HomeHeader artistName={artist.name} />
+      <HomeHeader artistName={artist.name} logo={artist.logo} />
       <section className="relative isolate overflow-hidden">
         {bgWork && (
           <>

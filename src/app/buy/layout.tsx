@@ -1,14 +1,23 @@
 import Link from "next/link"
 import { ShoppingBag } from "lucide-react"
 import { CartBadge } from "@/components/cart/cart-badge"
+import { getCatalogue } from "@/lib/catalogue"
 
-export default function BuyLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic"
+
+export default async function BuyLayout({ children }: { children: React.ReactNode }) {
+  const artist = await getCatalogue().getArtist()
   return (
     <div className="bp">
       <header className="sticky top-0 z-40 border-b border-[#e5e5e5] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between border-x border-[#e5e5e5] px-6">
           <Link href="/" className="flex items-center gap-3">
-            <span className="block h-8 w-8 bg-[#171717]" />
+            {artist.logo ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={artist.logo} alt="" className="h-10 w-10 shrink-0 !rounded-full object-cover" />
+            ) : (
+              <span className="block h-8 w-8 bg-[#171717]" />
+            )}
             <span className="text-base font-semibold">Jyoti&apos;s Exhibition</span>
           </Link>
           <nav className="hidden gap-8 text-sm font-medium md:flex">

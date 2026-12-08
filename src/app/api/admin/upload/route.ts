@@ -40,6 +40,10 @@ export async function POST(req: Request) {
     await c.updateArtist({ portrait: url })
     return NextResponse.json({ url })
   }
+  if (target === "logo") {
+    await c.updateArtist({ logo: url })
+    return NextResponse.json({ url })
+  }
   if (target === "replace") {
     const id = String(form.get("workId") ?? "")
     if (!(await c.getWork(id))) return NextResponse.json({ error: "Work not found" }, { status: 404 })
