@@ -4,6 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import type { ArtistProfile, Collection, Order, Settings, Work } from "@/lib/catalogue/types"
 import { ShowcaseTab } from "./showcase-tab"
+import { ImageLightbox, type LightboxImage } from "./image-lightbox"
 
 interface Data { collections: Collection[]; works: Work[]; orders: Order[]; artist: ArtistProfile; settings: Settings }
 type Tab = "works" | "showcase" | "collections" | "orders" | "artist" | "settings"
@@ -34,6 +35,7 @@ export function AdminDashboard() {
   const [data, setData] = React.useState<Data | null>(null)
   const [tab, setTab] = React.useState<Tab>("works")
   const [msg, setMsg] = React.useState("")
+  const [preview, setPreview] = React.useState<LightboxImage | null>(null)
 
   const load = React.useCallback(async () => {
     const res = await fetch("/api/admin/action")
@@ -70,20 +72,22 @@ export function AdminDashboard() {
       </header>
       {msg && <div role="status" className="fixed inset-x-0 bottom-4 z-30 mx-auto w-fit bg-white px-4 py-2 text-sm text-black shadow-lg">{msg}</div>}
       <div className="mx-auto max-w-3xl space-y-3 p-4">
-        {tab === "works" && <WorksTab data={data} run={run} />}
+        {tab === "works" && <WorksTab data={data} run={run} onPreview={setPreview} />}
         {tab === "showcase" && (
           <ShowcaseTab
             collections={data.collections}
             works={data.works}
             settings={data.settings}
             onSave={(curation) => run(() => act({ type: "updateSettings", patch: { curation } }), "Showcase updated")}
+            onPreview={setPreview}
           />
         )}
         {tab === "collections" && <CollectionsTab data={data} run={run} />}
         {tab === "orders" && <OrdersTab data={data} run={run} />}
-        {tab === "artist" && <ArtistTab data={data} run={run} />}
+        {tab === "artist" && <ArtistTab data={data} run={run} onPreview={setPreview} />}
         {tab === "settings" && <SettingsTab data={data} run={run} />}
       </div>
+      <ImageLightbox image={preview} onClose={() => setPreview(null)} />
     </main>
   )
 }
@@ -92,7 +96,7 @@ export function AdminDashboard() {
 
 const PAGE = 30
 
-function WorksTab({ data, run }: { data: Data; run: Run }) {
+function WorksTab({ data, run, onPreview }: { data: Data; run: Run; onPreview: (img: LightboxImage) => void }) {
   const [q, setQ] = React.useState("")
   const [col, setCol] = React.useState("")
   const [status, setStatus] = React.useState("")
@@ -142,16 +146,22 @@ function WorksTab({ data, run }: { data: Data; run: Run }) {
         <div key={w.id} className="border border-zinc-800 bg-zinc-900">
           <div className="flex items-center gap-2 p-2">
             <input type="checkbox" aria-label={`Select ${w.title}`} checked={picked.has(w.id)} onChange={() => toggle(w.id)} className="h-5 w-5 shrink-0 accent-white" />
-            <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(open === w.id ? null : w.id)}>
+            <button
+              type="button"
+              onClick={() => onPreview({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr} · ${w.status}` })}
+              aria-label={`View ${w.title} full size`}
+              title="Click to view full image"
+              className="shrink-0 overflow-hidden border border-transparent hover:border-white/60"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.thumb ?? w.image} alt="" className="h-16 w-12 shrink-0 object-cover" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{w.title}</p>
-                <p className="text-xs text-zinc-500">{w.sku} · ₹{w.priceInr} · {w.status}{w.featured ? " · ★" : ""}</p>
-              </div>
+              <img src={w.thumb ?? w.image} alt={w.title} className="h-16 w-12 object-cover" />
+            </button>
+            <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setOpen(open === w.id ? null : w.id)}>
+              <p className="truncate text-sm font-medium">{w.title}</p>
+              <p className="text-xs text-zinc-500">{w.sku} · ₹{w.priceInr} · {w.status}{w.featured ? " · ★" : ""}</p>
             </button>
           </div>
-          {open === w.id && <WorkEditor key={w.id + w.title + w.priceInr} w={w} data={data} run={run} close={() => setOpen(null)} />}
+          {open === w.id && <WorkEditor key={w.id + w.title + w.priceInr} w={w} data={data} run={run} close={() => setOpen(null)} onPreview={onPreview} />}
         </div>
       ))}
       {list.length > shown.length && <button className={btn2 + " w-full"} onClick={() => setLimit(limit + PAGE)}>Show more ({list.length - shown.length} left)</button>}
@@ -198,7 +208,7 @@ function BulkBar({ ids, data, run, clear }: { ids: string[]; data: Data; run: Ru
   )
 }
 
-function WorkEditor({ w, data, run, close }: { w: Work; data: Data; run: Run; close: () => void }) {
+function WorkEditor({ w, data, run, close, onPreview }: { w: Work; data: Data; run: Run; close: () => void; onPreview: (img: LightboxImage) => void }) {
   const [f, setF] = React.useState({ title: w.title, priceInr: String(w.priceInr), dimensions: w.dimensions ?? "", medium: w.medium ?? "", year: w.year ? String(w.year) : "", collection: w.collection })
   const replace = (file: File) => {
     const fd = new FormData()
@@ -209,6 +219,18 @@ function WorkEditor({ w, data, run, close }: { w: Work; data: Data; run: Run; cl
   }
   return (
     <div className="space-y-3 border-t border-zinc-800 p-3">
+      <button
+        type="button"
+        onClick={() => onPreview({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr}` })}
+        className="flex w-full items-center gap-3 border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-zinc-500"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={w.thumb ?? w.image} alt={w.title} className="h-20 w-16 shrink-0 object-cover" />
+        <div>
+          <p className="text-xs font-medium text-white">Tap to view full image</p>
+          <p className="text-[11px] text-zinc-400">{w.sku} · Opens full-screen preview</p>
+        </div>
+      </button>
       <label className="block text-xs text-zinc-400">Title<input className={inp} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-xs text-zinc-400">Price (₹)<input inputMode="numeric" className={inp} value={f.priceInr} onChange={(e) => setF({ ...f, priceInr: e.target.value })} /></label>
@@ -329,7 +351,7 @@ function OrdersTab({ data, run }: { data: Data; run: Run }) {
 
 /* ---------------------------------- Artist --------------------------------- */
 
-function ArtistTab({ data, run }: { data: Data; run: Run }) {
+function ArtistTab({ data, run, onPreview }: { data: Data; run: Run; onPreview: (img: LightboxImage) => void }) {
   const [a, setA] = React.useState(data.artist)
   const uploadPortrait = (file: File) => {
     const fd = new FormData()
@@ -352,6 +374,17 @@ function ArtistTab({ data, run }: { data: Data; run: Run }) {
       {field("statement", "Artist statement", true)}
       {field("email", "Email (receives inquiries)")}
       {field("phone", "Phone")}
+      {a.portrait && (
+        <button
+          type="button"
+          onClick={() => onPreview({ src: a.portrait!, title: a.name, subtitle: "Artist portrait" })}
+          className="flex items-center gap-3 border border-zinc-800 bg-zinc-900 p-2 text-left hover:border-zinc-500"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.portrait} alt={a.name} className="h-16 w-16 object-cover" />
+          <span className="text-xs text-zinc-300">Tap portrait to view full size</span>
+        </button>
+      )}
       <label className="block text-xs text-zinc-400">Portrait<input type="file" accept="image/*" className="w-full text-sm" onChange={(e) => e.target.files?.[0] && uploadPortrait(e.target.files[0])} /></label>
       <button className={btn} onClick={() => run(() => act({ type: "updateArtist", patch: a }))}>Save artist</button>
     </div>

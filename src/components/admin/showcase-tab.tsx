@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react"
 import type { Collection, Curation, Settings, Work } from "@/lib/catalogue/types"
+import type { LightboxImage } from "./image-lightbox"
 import {
   resolveArtistMoments,
   resolveExhibitionWorks,
@@ -25,11 +26,13 @@ export function ShowcaseTab({
   works,
   settings,
   onSave,
+  onPreview,
 }: {
   collections: Collection[]
   works: Work[]
   settings: Settings
   onSave: (patch: Partial<Curation>) => Promise<void>
+  onPreview?: (img: LightboxImage) => void
 }) {
   const [active, setActive] = React.useState<Slot | null>(null)
   const curation = settings.curation ?? {}
@@ -76,6 +79,7 @@ export function ShowcaseTab({
         onBack={() => setActive(null)}
         onSave={(ids) => saveSlot(active, ids)}
         onResetAuto={() => saveSlot(active, [])}
+        onPreview={onPreview}
       />
     )
   }
@@ -150,6 +154,7 @@ function SlotPicker({
   onBack,
   onSave,
   onResetAuto,
+  onPreview,
 }: {
   slot: Slot
   initialIds: string[]
@@ -160,6 +165,7 @@ function SlotPicker({
   onBack: () => void
   onSave: (ids: string[]) => Promise<void>
   onResetAuto: () => Promise<void>
+  onPreview?: (img: LightboxImage) => void
 }) {
   const [selected, setSelected] = React.useState<string[]>(() => initialIds.filter((id) => byId.has(id)))
   const [q, setQ] = React.useState("")
@@ -252,9 +258,16 @@ function SlotPicker({
               return (
                 <div key={id} className="w-24 shrink-0 border border-zinc-700 bg-zinc-950 p-1">
                   <div className="relative aspect-[3/4] w-full overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={w.thumb ?? w.image} alt={w.title} className="h-full w-full object-cover" />
-                    <span className="absolute left-1 top-1 bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">#{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => onPreview?.({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr}` })}
+                      aria-label={`View ${w.title} full size`}
+                      className="block h-full w-full"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={w.thumb ?? w.image} alt={w.title} className="h-full w-full object-cover" />
+                    </button>
+                    <span className="pointer-events-none absolute left-1 top-1 bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">#{idx + 1}</span>
                     <button
                       type="button"
                       onClick={() => toggle(id)}
@@ -305,28 +318,43 @@ function SlotPicker({
           const picked = idx >= 0
           const atLimit = !picked && selected.length >= slot.max
           return (
-            <button
+            <div
               key={w.id}
-              type="button"
-              disabled={atLimit}
-              onClick={() => toggle(w.id)}
               className={
-                "relative overflow-hidden border text-left transition " +
+                "relative overflow-hidden border transition " +
                 (picked ? "border-white ring-2 ring-white" : "border-zinc-800 hover:border-zinc-500") +
                 (atLimit ? " opacity-40" : "")
               }
             >
-              <div className="aspect-[3/4] w-full bg-zinc-900">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={w.thumb ?? w.image} alt={w.title} loading="lazy" className="h-full w-full object-cover" />
-              </div>
-              {picked && (
-                <span className="absolute right-1.5 top-1.5 bg-white px-1.5 py-0.5 text-[10px] font-bold text-black">
-                  #{idx + 1}
-                </span>
+              <button
+                type="button"
+                disabled={atLimit}
+                onClick={() => toggle(w.id)}
+                className="block w-full text-left"
+              >
+                <div className="aspect-[3/4] w-full bg-zinc-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={w.thumb ?? w.image} alt={w.title} loading="lazy" className="h-full w-full object-cover" />
+                </div>
+                {picked && (
+                  <span className="absolute right-1.5 top-1.5 bg-white px-1.5 py-0.5 text-[10px] font-bold text-black">
+                    #{idx + 1}
+                  </span>
+                )}
+                <p className="truncate bg-zinc-950 px-1.5 py-1 text-[10px] text-zinc-300">{w.title}</p>
+              </button>
+              {onPreview && (
+                <button
+                  type="button"
+                  onClick={() => onPreview({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr}` })}
+                  aria-label={`View ${w.title} full size`}
+                  title="View full image"
+                  className="absolute bottom-7 right-1.5 grid h-7 w-7 place-items-center bg-black/80 text-white hover:bg-black"
+                >
+                  <Maximize2 size={12} />
+                </button>
               )}
-              <p className="truncate bg-zinc-950 px-1.5 py-1 text-[10px] text-zinc-300">{w.title}</p>
-            </button>
+            </div>
           )
         })}
       </div>
