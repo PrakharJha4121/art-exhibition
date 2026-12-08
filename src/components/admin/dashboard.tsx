@@ -219,18 +219,6 @@ function WorkEditor({ w, data, run, close, onPreview }: { w: Work; data: Data; r
   }
   return (
     <div className="space-y-3 border-t border-zinc-800 p-3">
-      <button
-        type="button"
-        onClick={() => onPreview({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr}` })}
-        className="flex w-full items-center gap-3 border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-zinc-500"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={w.thumb ?? w.image} alt={w.title} className="h-20 w-16 shrink-0 object-cover" />
-        <div>
-          <p className="text-xs font-medium text-white">Tap to view full image</p>
-          <p className="text-[11px] text-zinc-400">{w.sku} · Opens full-screen preview</p>
-        </div>
-      </button>
       <label className="block text-xs text-zinc-400">Title<input className={inp} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-xs text-zinc-400">Price (₹)<input inputMode="numeric" className={inp} value={f.priceInr} onChange={(e) => setF({ ...f, priceInr: e.target.value })} /></label>
@@ -248,7 +236,7 @@ function WorkEditor({ w, data, run, close, onPreview }: { w: Work; data: Data; r
         <button className={btn} onClick={() => run(() => act({ type: "updateWork", id: w.id, patch: { title: f.title, priceInr: Number(f.priceInr), dimensions: f.dimensions, medium: f.medium, year: f.year ? Number(f.year) : undefined, collection: f.collection } }))}>Save</button>
         <button className={btn2} onClick={() => run(() => act({ type: "updateWork", id: w.id, patch: { status: w.status === "sold" ? "available" : "sold" } }))}>Mark {w.status === "sold" ? "available" : "sold"}</button>
         <button className={btn2} onClick={() => run(() => act({ type: "updateWork", id: w.id, patch: { featured: !w.featured } }))}>{w.featured ? "Unfeature" : "Feature ★"}</button>
-        <a className={btn2} href={`/buy/${w.id}`} target="_blank" rel="noreferrer">View page</a>
+        <button type="button" className={btn2} onClick={() => onPreview({ src: w.image, title: w.title, subtitle: `${w.sku} · ₹${w.priceInr}` })}>View image</button>
         <button className={danger} onClick={() => { if (window.confirm(`Permanently delete "${w.title}"?`)) run(async () => { await act({ type: "deleteWork", id: w.id }); close() }, "Deleted") }}>Delete</button>
       </div>
     </div>
