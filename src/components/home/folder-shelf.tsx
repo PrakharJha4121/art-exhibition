@@ -54,7 +54,7 @@ export function FolderShelf({ shelves }: { shelves: Shelf[] }) {
           height="min(88svh, 820px)"
           title={s.name}
           subtitle="Exhibition collection"
-          line={`${s.count} works`}
+          line="Curated selection"
           footer="Open to preview"
           wordmark=""
           sheets={s.sheets}
@@ -64,7 +64,7 @@ export function FolderShelf({ shelves }: { shelves: Shelf[] }) {
         />
         <div className="mt-2 text-center">
           <Link href={`/buy?collection=${s.slug}`} className="inline-block border border-white/40 px-6 py-3 text-sm text-white transition hover:bg-white/10">
-            View all {s.count} works in {s.name}
+            View all works in {s.name}
           </Link>
         </div>
       </div>
@@ -98,7 +98,7 @@ export function FolderShelf({ shelves }: { shelves: Shelf[] }) {
           >
             {shelves.map((x, idx) => (
               <option key={x.slug} value={idx} className="bg-zinc-950 text-white">
-                {x.name} ({x.count})
+                {x.name}
               </option>
             ))}
           </select>
@@ -131,7 +131,7 @@ export function FolderShelf({ shelves }: { shelves: Shelf[] }) {
           href={`/buy?collection=${s.slug}`}
           className="mt-5 block w-full border border-white/40 py-3.5 text-center text-sm text-white active:bg-white/10"
         >
-          View all {s.count} works in {s.name} →
+          View all works in {s.name} →
         </Link>
       </div>
     </section>
