@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import type { ArtistProfile, Collection, Order, Settings, Work } from "@/lib/catalogue/types"
 import { ShowcaseTab } from "./showcase-tab"
 import { ImageLightbox, type LightboxImage } from "./image-lightbox"
+import { compressImageFile } from "@/lib/compress-image"
 
 interface Data { collections: Collection[]; works: Work[]; orders: Order[]; artist: ArtistProfile; settings: Settings }
 type Tab = "works" | "showcase" | "collections" | "orders" | "artist" | "settings"
@@ -22,8 +23,23 @@ async function act(body: unknown) {
 }
 
 async function upload(fd: FormData) {
+  const file = fd.get("file")
+  if (file instanceof File) {
+    const target = String(fd.get("target") ?? "work")
+    const compressed = await compressImageFile(file, {
+      maxSide: target === "logo" ? 1024 : 1800,
+      preservePng: target === "logo",
+    })
+    fd.set("file", compressed)
+  }
   const r = await fetch("/api/admin/upload", { method: "POST", body: fd })
-  const data = await r.json()
+  const text = await r.text()
+  let data: { error?: string } = {}
+  try {
+    data = JSON.parse(text)
+  } catch {
+    if (!r.ok) throw new Error(r.status === 413 ? "Image is still too large (max 4 MB)" : text.slice(0, 120) || "Upload failed")
+  }
   if (!r.ok) throw new Error(data.error ?? "Upload failed")
   return data
 }
