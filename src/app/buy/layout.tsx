@@ -31,7 +31,7 @@ export default function BuyLayout({ children }: { children: React.ReactNode }) {
       </header>
       <div className="mx-auto max-w-[1440px] border-x border-[#e5e5e5]">{children}</div>
       <footer className="border-t border-[#e5e5e5] py-8 text-center text-xs text-[#737373] mono">
-        ORIGINAL ARTWORKS · PRICES IN INR · ORDERS CONFIRMED BY THE ARTIST
+        ORIGINAL ARTWORKS · PRICES IN INR · ORDERS CONFIRMED BY MITHILA ART BY JYOTI
       </footer>
     </div>
   )
