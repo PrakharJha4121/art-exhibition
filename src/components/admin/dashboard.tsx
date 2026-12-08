@@ -260,10 +260,17 @@ function WorkEditor({ w, data, run, close, onPreview }: { w: Work; data: Data; r
 }
 
 function AddWork({ data, run, done }: { data: Data; run: Run; done: () => void }) {
+  const [busy, setBusy] = React.useState(false)
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (busy) return
+    setBusy(true)
     const fd = new FormData(e.currentTarget)
-    await run(async () => { await upload(fd); done() }, "Work added")
+    try {
+      await run(async () => { await upload(fd); done() }, "Work added")
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <form onSubmit={submit} className="space-y-3 border border-zinc-700 bg-zinc-900 p-3">
@@ -273,7 +280,7 @@ function AddWork({ data, run, done }: { data: Data; run: Run; done: () => void }
       <select name="collection" className={inp} required>
         {data.collections.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
       </select>
-      <button className={btn}>Upload work</button>
+      <button className={btn} disabled={busy}>{busy ? "Uploading…" : "Upload work"}</button>
     </form>
   )
 }
