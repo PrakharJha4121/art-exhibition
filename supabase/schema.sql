@@ -49,5 +49,8 @@ alter table orders enable row level security;
 alter table artist enable row level security;
 alter table settings enable row level security;
 
+-- Ensure server-side service_role / secret API key has full table access.
+grant all on table collections, works, orders, artist, settings to service_role;
+
 -- Public storage bucket for artwork images.
 insert into storage.buckets (id, name, public) values ('art', 'art', true) on conflict do nothing;

@@ -44,17 +44,31 @@ const localPaths = [
 ].filter((p) => typeof p === "string" && p.startsWith("/art/"))
 const rels = [...new Set(localPaths.map((p) => p.replace("/art/", "")))]
 
-for (let i = 0; i < rels.length; i += 8) {
-  await Promise.all(rels.slice(i, i + 8).map(upload))
-  process.stdout.write(`\rimages ${Math.min(i + 8, rels.length)}/${rels.length}`)
+const skipImages = process.argv.includes("--skip-images")
+if (!skipImages) {
+  for (let i = 0; i < rels.length; i += 8) {
+    await Promise.all(rels.slice(i, i + 8).map(upload))
+    process.stdout.write(`\rimages ${Math.min(i + 8, rels.length)}/${rels.length}`)
+  }
+  console.log()
 }
-console.log()
 
 const toPublic = (p) => (typeof p === "string" && p.startsWith("/art/") ? pub(p.replace("/art/", "")) : p)
 
 check(await db.from("collections").upsert(state.collections), "collections")
+const seenSku = new Set()
+const uniqueSku = (w) => {
+  let sku = w.sku
+  const m = w.collection.match(/^painting-artwork(?:-(\d+))?$/)
+  if (m && sku.startsWith("PAI-")) sku = `PA${m[1] ?? "1"}-${sku.slice(4)}`
+  let out = sku
+  let n = 2
+  while (seenSku.has(out)) out = `${sku}-${n++}`
+  seenSku.add(out)
+  return out
+}
 const rows = state.works.map((w) => ({
-  id: w.id, sku: w.sku, collection: w.collection, title: w.title,
+  id: w.id, sku: uniqueSku(w), collection: w.collection, title: w.title,
   image: toPublic(w.image), thumb: w.thumb ? toPublic(w.thumb) : null,
   price_inr: w.priceInr, dimensions: w.dimensions ?? null, medium: w.medium ?? null, year: w.year ?? null,
   status: w.status, featured: w.featured,
